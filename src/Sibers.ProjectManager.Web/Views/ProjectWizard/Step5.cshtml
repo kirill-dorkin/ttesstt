@@ -1,0 +1,64 @@
+@model Sibers.ProjectManager.Web.Models.Projects.Wizard.ProjectWizardStep5ViewModel
+
+@{
+    ViewData["Title"] = "New Project Wizard (5/5)";
+    var projectName = (string?)ViewBag.ProjectName;
+}
+
+<h1 class="h3">New Project Wizard</h1>
+<p class="text-muted mb-1">Step 5 of 5: upload project documents.</p>
+<p class="mb-4"><strong>Project:</strong> @projectName</p>
+
+@Html.AntiForgeryToken()
+
+<div class="row">
+    <div class="col-lg-6">
+        <div id="dropZone" class="drop-zone">
+            <div class="drop-zone__label">
+                Drag & drop files here<br />
+                <small class="text-muted">or click to select</small>
+            </div>
+        </div>
+        <input id="fileInput" type="file" multiple class="d-none" />
+        <div class="form-text mt-2">Max file size: 25 MB.</div>
+        <div id="uploadError" class="text-danger mt-2"></div>
+    </div>
+
+    <div class="col-lg-6">
+        <h2 class="h6">Uploaded documents</h2>
+        <ul id="documentsList" class="list-group">
+        @foreach (var d in Model.Documents)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center" data-document-id="@d.Id">
+                <div>
+                    <div>@d.OriginalFileName</div>
+                    <small class="text-muted">@d.UploadedAtUtc.ToString("u")</small>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger doc-delete">Delete</button>
+            </li>
+        }
+        </ul>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a class="btn btn-primary" asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId">Finish</a>
+    <a class="btn btn-link" asp-controller="Projects" asp-action="Index">Back to Projects</a>
+</div>
+
+@section Scripts {
+    <script src="~/js/projectDocuments.js" asp-append-version="true"></script>
+    <script>
+        window.projectDocuments.attachUploader({
+            projectId: @Model.ProjectId,
+            dropZoneId: "dropZone",
+            fileInputId: "fileInput",
+            listId: "documentsList",
+            errorId: "uploadError",
+            uploadUrl: "/projects/@Model.ProjectId/documents/upload",
+            deleteUrlTemplate: "/projects/@Model.ProjectId/documents/{documentId}/delete",
+            antiforgeryToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+        });
+    </script>
+}
+

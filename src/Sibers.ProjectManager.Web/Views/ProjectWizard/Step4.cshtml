@@ -1,0 +1,55 @@
+@model Sibers.ProjectManager.Web.Models.Projects.Wizard.ProjectWizardStep4ViewModel
+
+@{
+    ViewData["Title"] = "New Project Wizard (4/5)";
+    var projectName = (string?)ViewBag.ProjectName;
+    var selectedExecutors = ViewBag.SelectedExecutors as IEnumerable<Sibers.ProjectManager.Data.Entities.Employee> ?? Enumerable.Empty<Sibers.ProjectManager.Data.Entities.Employee>();
+}
+
+<h1 class="h3">New Project Wizard</h1>
+<p class="text-muted mb-1">Step 4 of 5: choose executors.</p>
+<p class="mb-4"><strong>Project:</strong> @projectName</p>
+
+<form asp-action="Step4" method="post" autocomplete="off">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Search employee</label>
+        <div class="position-relative">
+            <input id="executorSearch" type="text" class="form-control" placeholder="Type a name or e-mail" />
+            <div id="executorSuggestions" class="lookup-suggestions list-group"></div>
+        </div>
+        <div class="form-text">The list is loaded from the server via AJAX.</div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Selected executors</label>
+        <div id="executorSelected" class="d-flex flex-wrap gap-2">
+            @foreach (var e in selectedExecutors)
+            {
+                var label = $"{e.LastName} {e.FirstName}{(string.IsNullOrWhiteSpace(e.MiddleName) ? string.Empty : $" {e.MiddleName}")} ({e.Email})";
+                <span class="badge text-bg-secondary executor-badge" data-employee-id="@e.Id">
+                    @label
+                    <button type="button" class="btn btn-sm btn-link text-light p-0 ms-2 executor-remove" aria-label="Remove">&times;</button>
+                </span>
+                <input type="hidden" name="ExecutorEmployeeIds" value="@e.Id" />
+            }
+        </div>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Continue to Step 5</button>
+    <a class="btn btn-link" asp-controller="Projects" asp-action="Details" asp-route-id="@Context.Request.RouteValues["id"]">Cancel</a>
+</form>
+
+@section Scripts {
+    <script src="~/js/employeeLookup.js" asp-append-version="true"></script>
+    <script>
+        window.employeeLookup.attachMulti({
+            inputId: "executorSearch",
+            suggestionsId: "executorSuggestions",
+            selectedContainerId: "executorSelected",
+            endpointUrl: "@Url.Action("Search", "Employees")",
+            hiddenInputName: "ExecutorEmployeeIds"
+        });
+    </script>
+}

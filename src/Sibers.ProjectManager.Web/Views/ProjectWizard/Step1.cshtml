@@ -1,0 +1,45 @@
+@model Sibers.ProjectManager.Web.Models.Projects.Wizard.ProjectWizardStep1ViewModel
+
+@{
+    ViewData["Title"] = "New Project Wizard (1/5)";
+}
+
+<h1 class="h3">New Project Wizard</h1>
+<p class="text-muted mb-4">Step 1 of 5: project name, dates, and priority.</p>
+
+<form asp-action="Step1" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="StartDate" class="form-label"></label>
+            <input asp-for="StartDate" class="form-control" type="date" />
+            <span asp-validation-for="StartDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="EndDate" class="form-label"></label>
+            <input asp-for="EndDate" class="form-control" type="date" />
+            <span asp-validation-for="EndDate" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Priority" class="form-label"></label>
+        <input asp-for="Priority" class="form-control" type="number" />
+        <span asp-validation-for="Priority" class="text-danger"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Continue to Step 2</button>
+    <a class="btn btn-link" asp-controller="Projects" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

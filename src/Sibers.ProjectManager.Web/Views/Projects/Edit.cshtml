@@ -1,0 +1,73 @@
+@model Sibers.ProjectManager.Web.Models.Projects.ProjectEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Project";
+    var employees = (IEnumerable<SelectListItem>)ViewBag.Employees;
+}
+
+<h1 class="h3">Edit Project</h1>
+
+<form asp-action="Edit" method="post" class="mt-3">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="StartDate" class="form-label"></label>
+            <input asp-for="StartDate" class="form-control" type="date" />
+            <span asp-validation-for="StartDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="EndDate" class="form-label"></label>
+            <input asp-for="EndDate" class="form-control" type="date" />
+            <span asp-validation-for="EndDate" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Priority" class="form-label"></label>
+        <input asp-for="Priority" class="form-control" type="number" />
+        <span asp-validation-for="Priority" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="CustomerCompanyName" class="form-label"></label>
+            <input asp-for="CustomerCompanyName" class="form-control" />
+            <span asp-validation-for="CustomerCompanyName" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="ExecutorCompanyName" class="form-label"></label>
+            <input asp-for="ExecutorCompanyName" class="form-control" />
+            <span asp-validation-for="ExecutorCompanyName" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ProjectManagerEmployeeId" class="form-label"></label>
+        <select asp-for="ProjectManagerEmployeeId" class="form-select" asp-items="employees">
+            <option value="">(not set)</option>
+        </select>
+        <span asp-validation-for="ProjectManagerEmployeeId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ExecutorEmployeeIds" class="form-label"></label>
+        <select asp-for="ExecutorEmployeeIds" class="form-select" asp-items="employees" multiple size="10"></select>
+        <div class="form-text">Hold Cmd (macOS) or Ctrl (Windows) to select multiple employees.</div>
+        <span asp-validation-for="ExecutorEmployeeIds" class="text-danger"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

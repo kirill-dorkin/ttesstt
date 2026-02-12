@@ -1,0 +1,57 @@
+@using Microsoft.AspNetCore.Identity
+@using Sibers.ProjectManager.Logic.Common
+@inject UserManager<ApplicationUser> UserManager
+@model Sibers.ProjectManager.Data.Entities.ProjectTask
+
+@{
+    ViewData["Title"] = "Task Details";
+    var author = $"{Model.AuthorEmployee.LastName} {Model.AuthorEmployee.FirstName}";
+    var executor = Model.ExecutorEmployee != null ? $"{Model.ExecutorEmployee.LastName} {Model.ExecutorEmployee.FirstName}" : "-";
+
+    var appUser = await UserManager.GetUserAsync(User);
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var canEditTask = isAdmin || (User.IsInRole(Roles.ProjectManager) && Model.Project.ProjectManagerId == appUser?.EmployeeId) || (User.IsInRole(Roles.Employee) && Model.ExecutorEmployeeId == appUser?.EmployeeId);
+    var canDeleteTask = isAdmin || (User.IsInRole(Roles.ProjectManager) && Model.Project.ProjectManagerId == appUser?.EmployeeId);
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0">Task Details</h1>
+    <div class="d-flex gap-2">
+        @if (canEditTask)
+        {
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        }
+        @if (canDeleteTask)
+        {
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
+        }
+    </div>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Name</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+
+    <dt class="col-sm-3">Project</dt>
+    <dd class="col-sm-9">
+        <a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId">@Model.Project.Name</a>
+    </dd>
+
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9">@Model.Status</dd>
+
+    <dt class="col-sm-3">Priority</dt>
+    <dd class="col-sm-9">@Model.Priority</dd>
+
+    <dt class="col-sm-3">Author</dt>
+    <dd class="col-sm-9">@author</dd>
+
+    <dt class="col-sm-3">Executor</dt>
+    <dd class="col-sm-9">@executor</dd>
+
+    <dt class="col-sm-3">Comment</dt>
+    <dd class="col-sm-9">@Model.Comment</dd>
+</dl>
+
+<a class="btn btn-link" asp-action="Index">Back to list</a>
+

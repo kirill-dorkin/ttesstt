@@ -1,0 +1,71 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model Sibers.ProjectManager.Web.Models.Tasks.ProjectTaskEditViewModel
+
+@{
+    ViewData["Title"] = "Create Task";
+    var projects = (IEnumerable<SelectListItem>)ViewBag.Projects;
+    var employees = (IEnumerable<SelectListItem>)ViewBag.Employees;
+}
+
+<h1 class="h3">Create Task</h1>
+
+<form asp-action="Create" method="post" class="mt-3">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="ProjectId" class="form-label"></label>
+        <select asp-for="ProjectId" class="form-select" asp-items="projects">
+            <option value="">(select project)</option>
+        </select>
+        <span asp-validation-for="ProjectId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="AuthorEmployeeId" class="form-label"></label>
+            <select asp-for="AuthorEmployeeId" class="form-select" asp-items="employees">
+                <option value="">(select author)</option>
+            </select>
+            <span asp-validation-for="AuthorEmployeeId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="ExecutorEmployeeId" class="form-label"></label>
+            <select asp-for="ExecutorEmployeeId" class="form-select" asp-items="employees">
+                <option value="">(not assigned)</option>
+            </select>
+            <span asp-validation-for="ExecutorEmployeeId" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<Sibers.ProjectManager.Data.Entities.ProjectTaskStatus>()"></select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Priority" class="form-label"></label>
+            <input asp-for="Priority" class="form-control" type="number" />
+            <span asp-validation-for="Priority" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Comment" class="form-label"></label>
+        <textarea asp-for="Comment" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Comment" class="text-danger"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Create</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

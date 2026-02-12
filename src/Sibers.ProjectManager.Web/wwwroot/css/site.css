@@ -1,0 +1,57 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.lookup-suggestions {
+  position: absolute;
+  width: 100%;
+  top: 100%;
+  left: 0;
+  margin-top: 2px;
+  z-index: 1000;
+  display: none;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.lookup-suggestions.show {
+  display: block;
+}
+
+.drop-zone {
+  border: 2px dashed #adb5bd;
+  border-radius: 12px;
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  background: #f8f9fa;
+  transition: background 120ms ease-in-out, border-color 120ms ease-in-out;
+}
+
+.drop-zone--over {
+  background: #e9ecef;
+  border-color: #0d6efd;
+}
+
+.drop-zone__label {
+  font-weight: 600;
+}

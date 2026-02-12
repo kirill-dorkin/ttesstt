@@ -1,0 +1,31 @@
+@model Sibers.ProjectManager.Data.Entities.Project
+
+@{
+    ViewData["Title"] = "Delete Project";
+}
+
+<h1 class="h3">Delete Project</h1>
+
+<div class="alert alert-warning mt-3">
+    This will delete the project, its tasks, and document metadata. Uploaded files will also be removed from disk.
+</div>
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<dl class="row">
+    <dt class="col-sm-3">Name</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+
+    <dt class="col-sm-3">Start</dt>
+    <dd class="col-sm-9">@Model.StartDate.ToString("yyyy-MM-dd")</dd>
+
+    <dt class="col-sm-3">End</dt>
+    <dd class="col-sm-9">@(Model.EndDate?.ToString("yyyy-MM-dd") ?? "-")</dd>
+</dl>
+
+<form asp-action="DeleteConfirmed" method="post" class="mt-3">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button class="btn btn-danger" type="submit">Delete</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>
+

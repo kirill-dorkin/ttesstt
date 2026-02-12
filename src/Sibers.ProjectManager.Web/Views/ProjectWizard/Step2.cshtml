@@ -1,0 +1,34 @@
+@model Sibers.ProjectManager.Web.Models.Projects.Wizard.ProjectWizardStep2ViewModel
+
+@{
+    ViewData["Title"] = "New Project Wizard (2/5)";
+    var projectName = (string?)ViewBag.ProjectName;
+}
+
+<h1 class="h3">New Project Wizard</h1>
+<p class="text-muted mb-1">Step 2 of 5: customer and executor companies.</p>
+<p class="mb-4"><strong>Project:</strong> @projectName</p>
+
+<form asp-action="Step2" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="CustomerCompanyName" class="form-label"></label>
+        <input asp-for="CustomerCompanyName" class="form-control" />
+        <span asp-validation-for="CustomerCompanyName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ExecutorCompanyName" class="form-label"></label>
+        <input asp-for="ExecutorCompanyName" class="form-control" />
+        <span asp-validation-for="ExecutorCompanyName" class="text-danger"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Continue to Step 3</button>
+    <a class="btn btn-link" asp-controller="Projects" asp-action="Details" asp-route-id="@Context.Request.RouteValues["id"]">Skip</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

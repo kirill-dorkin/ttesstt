@@ -1,0 +1,48 @@
+@model Sibers.ProjectManager.Web.Models.Projects.Wizard.ProjectWizardStep3ViewModel
+
+@{
+    ViewData["Title"] = "New Project Wizard (3/5)";
+    var projectName = (string?)ViewBag.ProjectName;
+}
+
+<h1 class="h3">New Project Wizard</h1>
+<p class="text-muted mb-1">Step 3 of 5: choose a project manager.</p>
+<p class="mb-4"><strong>Project:</strong> @projectName</p>
+
+<form asp-action="Step3" method="post" autocomplete="off">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Search employee</label>
+        <div class="position-relative">
+            <input id="managerSearch" type="text" class="form-control" placeholder="Type a name or e-mail" />
+            <div id="managerSuggestions" class="lookup-suggestions list-group"></div>
+        </div>
+        <div class="form-text">The list is loaded from the server via AJAX.</div>
+    </div>
+
+    <input type="hidden" asp-for="ProjectManagerEmployeeId" />
+
+    <div class="mb-3">
+        <label class="form-label">Selected manager</label>
+        <div id="managerSelected" class="form-control bg-body-secondary">@Model.ProjectManagerLabel</div>
+        <span asp-validation-for="ProjectManagerEmployeeId" class="text-danger"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Continue to Step 4</button>
+    <a class="btn btn-link" asp-controller="Projects" asp-action="Details" asp-route-id="@Context.Request.RouteValues["id"]">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/employeeLookup.js" asp-append-version="true"></script>
+    <script>
+        window.employeeLookup.attachSingle({
+            inputId: "managerSearch",
+            suggestionsId: "managerSuggestions",
+            hiddenInputId: "ProjectManagerEmployeeId",
+            selectedLabelId: "managerSelected",
+            endpointUrl: "@Url.Action("Search", "Employees")"
+        });
+    </script>
+}

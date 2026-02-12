@@ -1,0 +1,148 @@
+@using Microsoft.AspNetCore.Identity
+@using Sibers.ProjectManager.Data.Entities
+@using Sibers.ProjectManager.Logic.Common
+@inject UserManager<ApplicationUser> UserManager
+@model Sibers.ProjectManager.Data.Entities.Project
+
+@{
+    ViewData["Title"] = "Project Details";
+    var managerLabel = Model.ProjectManager != null
+        ? $"{Model.ProjectManager.LastName} {Model.ProjectManager.FirstName}{(string.IsNullOrWhiteSpace(Model.ProjectManager.MiddleName) ? string.Empty : $" {Model.ProjectManager.MiddleName}")} ({Model.ProjectManager.Email})"
+        : "-";
+
+    var appUser = await UserManager.GetUserAsync(User);
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var canEdit = isAdmin || (User.IsInRole(Roles.ProjectManager) && Model.ProjectManagerId == appUser?.EmployeeId);
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0">Project Details</h1>
+    <div class="d-flex gap-2">
+        @if (canEdit)
+        {
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        }
+        @if (isAdmin)
+        {
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
+        }
+    </div>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Name</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+
+    <dt class="col-sm-3">Customer Company</dt>
+    <dd class="col-sm-9">@Model.CustomerCompanyName</dd>
+
+    <dt class="col-sm-3">Executor Company</dt>
+    <dd class="col-sm-9">@Model.ExecutorCompanyName</dd>
+
+    <dt class="col-sm-3">Project Manager</dt>
+    <dd class="col-sm-9">@managerLabel</dd>
+
+    <dt class="col-sm-3">Start Date</dt>
+    <dd class="col-sm-9">@Model.StartDate.ToString("yyyy-MM-dd")</dd>
+
+    <dt class="col-sm-3">End Date</dt>
+    <dd class="col-sm-9">@(Model.EndDate?.ToString("yyyy-MM-dd") ?? "-")</dd>
+
+    <dt class="col-sm-3">Priority</dt>
+    <dd class="col-sm-9">@Model.Priority</dd>
+</dl>
+
+<h2 class="h5 mt-4">Executors</h2>
+@if (Model.ProjectEmployees.Count == 0)
+{
+    <p class="text-muted">No executors assigned.</p>
+}
+else
+{
+    <ul class="list-group mb-3">
+    @foreach (var e in Model.ProjectEmployees.Select(pe => pe.Employee).OrderBy(e => e.LastName).ThenBy(e => e.FirstName))
+    {
+        <li class="list-group-item">
+            @e.LastName @e.FirstName @e.MiddleName (@e.Email)
+        </li>
+    }
+    </ul>
+}
+
+<h2 class="h5 mt-4 d-flex align-items-center justify-content-between">
+    <span>Documents</span>
+    @if (canEdit)
+    {
+        <a class="btn btn-sm btn-outline-primary" asp-controller="ProjectWizard" asp-action="Step5" asp-route-id="@Model.Id">Manage Documents</a>
+    }
+</h2>
+@if (Model.Documents.Count == 0)
+{
+    <p class="text-muted">No documents uploaded.</p>
+}
+else
+{
+    <ul class="list-group mb-3">
+    @foreach (var d in Model.Documents.OrderByDescending(d => d.UploadedAtUtc))
+    {
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <div>@d.OriginalFileName</div>
+                <small class="text-muted">@d.UploadedAtUtc.ToString("u")</small>
+            </div>
+            <span class="badge text-bg-secondary">@((d.SizeBytes / 1024.0).ToString("0.0")) KB</span>
+        </li>
+    }
+    </ul>
+}
+
+<h2 class="h5 mt-4 d-flex align-items-center justify-content-between">
+    <span>Tasks</span>
+    @if (canEdit)
+    {
+        <a class="btn btn-sm btn-outline-primary" asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.Id">Create Task</a>
+    }
+</h2>
+@if (Model.Tasks.Count == 0)
+{
+    <p class="text-muted">No tasks.</p>
+}
+else
+{
+    <table class="table table-sm table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Author</th>
+                <th>Executor</th>
+                <th>Priority</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var t in Model.Tasks.OrderByDescending(t => t.CreatedAtUtc))
+        {
+            var author = $"{t.AuthorEmployee.LastName} {t.AuthorEmployee.FirstName}";
+            var executor = t.ExecutorEmployee != null ? $"{t.ExecutorEmployee.LastName} {t.ExecutorEmployee.FirstName}" : "-";
+            <tr>
+                <td>@t.Name</td>
+                <td>@t.Status</td>
+                <td>@author</td>
+                <td>@executor</td>
+                <td>@t.Priority</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Tasks" asp-action="Details" asp-route-id="@t.Id">Details</a>
+                    @if (canEdit || (User.IsInRole(Roles.Employee) && t.ExecutorEmployeeId == appUser?.EmployeeId))
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="Tasks" asp-action="Edit" asp-route-id="@t.Id">Edit</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<a class="btn btn-link" asp-action="Index">Back to list</a>
+

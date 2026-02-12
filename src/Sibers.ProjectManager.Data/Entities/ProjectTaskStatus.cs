@@ -1,0 +1,8 @@
+namespace Sibers.ProjectManager.Data.Entities;
+
+public enum ProjectTaskStatus
+{
+    ToDo = 0,
+    InProgress = 1,
+    Done = 2
+}

@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+.vs/
+.vscode/
+
+# Local SQLite database and uploads
+src/Sibers.ProjectManager.Web/App_Data/
+
